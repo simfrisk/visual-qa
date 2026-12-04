@@ -71,6 +71,7 @@ export interface RunInput {
   browserhandUrl: string;      // from the OSC instance, never hardcoded
   spec: CaptureSpec;
   outDir: string;              // '/tmp/vqa/<runId>'
+  runStartedAt?: string;       // ISO, recorded at the start of the whole task run, for the run time line
 }
 
 export interface Shot {
@@ -94,7 +95,8 @@ export interface ConsoleError {
 export interface RunResult {
   input: Omit<RunInput, 'browserhandUrl'>;   // never echo the Browserhand URL into the report
   startedAt: string;           // ISO
-  finishedAt: string;          // ISO
+  finishedAt: string;          // ISO. Capture only, not the whole run
+  publishedAt?: string;        // ISO, set by publish just before the comment is rendered
   shots: Shot[];
   consoleErrors: ConsoleError[];             // from GET /logs?type=console, error level only
   agentNotes: string[];        // written by Claude after looking at the PNGs

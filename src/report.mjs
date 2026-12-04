@@ -248,7 +248,10 @@ export function renderComment(result) {
   lines.push(`- Before app: vqab${pr} (${escapeText(input.baseRef)} at ${escapeText(String(input.baseSha ?? '').slice(0, 7))})`);
   lines.push(`- After app: vqaa${pr} (${escapeText(input.headRef)} at ${sha7})`);
   lines.push(`- Spec source: ${escapeText(input.spec?.source ?? 'unknown')}`);
-  lines.push(`- Run duration: ${formatDuration(result.startedAt, result.finishedAt)}`);
+  if (input.runStartedAt && result.publishedAt) {
+    lines.push(`- Run time: ${formatDuration(input.runStartedAt, result.publishedAt)}`);
+  }
+  lines.push(`- Capture time: ${formatDuration(result.startedAt, result.finishedAt)}`);
   lines.push('- Screenshots are real Chromium renders via Browserhand, not mock-ups.');
   lines.push('');
   lines.push('</details>');

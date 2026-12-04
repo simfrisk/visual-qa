@@ -70,3 +70,21 @@ test('no match lists the closest candidates, at most ten', () => {
 test('nth out of range is a clear error', () => {
   assert.throws(() => resolveTarget({ role: 'checkbox', name: '', nth: 5 }, nodes), /nth 5 is out of range/);
 });
+
+test('near works when the after side has aria-label names and the before side has none', () => {
+  const labeled = [
+    { ref: 'a1', role: 'checkbox', name: 'Mark "Buy milk" done' },
+    { ref: 'a2', role: 'text', name: 'Buy milk' },
+    { ref: 'a3', role: 'checkbox', name: 'Mark "Call mum" done' },
+    { ref: 'a4', role: 'text', name: 'Call mum' },
+  ];
+  assert.equal(resolveTarget({ role: 'checkbox', name: 'Buy milk' }, labeled).ref, 'a1');
+  // order independent: swap the two todos and the same targets still hit the same todo
+  const swapped = [labeled[2], labeled[3], labeled[0], labeled[1]];
+  assert.equal(resolveTarget({ role: 'checkbox', name: 'Buy milk' }, swapped).ref, 'a1');
+  assert.equal(resolveTarget({ role: 'checkbox', name: '', near: 'Buy milk' }, swapped).ref, 'a1');
+});
+
+test('near with no anchor text fails with candidates', () => {
+  assert.throws(() => resolveTarget({ role: 'checkbox', name: '', near: 'Nonexistent' }, nodes), /near "Nonexistent": no element with that text/);
+});

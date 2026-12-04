@@ -49,9 +49,17 @@ Any step may also carry `waitForText: "text"` (wait until visible after the acti
 `role "name"` is what the accessibility tree shows: `button "Add"`, `textbox "Add a new task..."`. A textbox is named by its placeholder.
 
 - Name match: exact first, then case-insensitive contains.
-- `nth: 1` picks the second match, counted in page order, from 0.
-- **Unlabeled elements** (todo checkboxes have no name): give just the role, for example `checkbox`, with `nth`, or add `near: "Buy milk"` to pick the checkbox beside that text.
-- **Text changes**: give a target per side, `before: button "Add"` and `after: button "New"`.
+- `nth: 1` picks the second match, counted in page order, from 0. **Do not use `nth` for list items.** Page order can differ between the before and after apps (for example two todos added in the same second sort differently), so the same `nth` can hit a different item on each side. Prefer a name. If the element has no name, use `near`, or ask for an aria-label in the PR.
+- **Unlabeled elements** (todo checkboxes have no name before an aria-label exists): write `checkbox near "Buy milk"` to pick the checkbox closest to that text in the snapshot. This needs the page text to show up as a node in the Browserhand snapshot, which is not yet confirmed on a real page. A bare `checkbox` with `nth` is the last resort.
+- **Text changes or different markup per side**: give a target per side. For `check`, `click` and `type` the action value is a mapping, for example:
+
+  ```
+  - check:
+      before: checkbox near "Buy milk"
+      after: checkbox "Buy milk"
+  ```
+
+  For a `shot: element` step, put the same mapping under `target:`.
 
 ## Limits
 

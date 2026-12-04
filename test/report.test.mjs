@@ -47,7 +47,7 @@ test('images point at the visualqa-assets branch on raw GitHub', () => {
 
 test('never leaks app URLs, the Browserhand URL or tokens', () => {
   const r = clone(fixtures.demoB);
-  r.input.browserhandUrl = 'https://videodemo-visualqa.birme-browserhand.auto.prod-se.osaas.io';
+  r.input.browserhandUrl = 'https://example-instance.browserhand.example.test';
   r.agentNotes.push(
     `Opened ${r.input.afterUrl} and https://x-vqab2.apps.liivo.io/ fine`,
     'Authorization: Bearer abc.def-123_xyz',
@@ -57,7 +57,7 @@ test('never leaks app URLs, the Browserhand URL or tokens', () => {
   const out = renderComment(r);
   assert.doesNotMatch(out, /osaas\.io/);
   assert.doesNotMatch(out, /liivo\.io/);
-  assert.doesNotMatch(out, /birme-browserhand/);
+  assert.doesNotMatch(out, /browserhand\.example\.test/);
   assert.doesNotMatch(out, /Bearer/);
   assert.doesNotMatch(out, /eyJ/);
   assert.match(out, /redacted/);
@@ -156,5 +156,15 @@ test('footer names the apps but not their URLs, and shows the duration', () => {
   assert.match(out, /<details>/);
   assert.match(out, /vqab2/);
   assert.match(out, /vqaa2/);
-  assert.match(out, /Run duration: 1m 42s/);
+  assert.match(out, /Capture time: 1m 42s/);
+  assert.doesNotMatch(out, /Run time:/);
+});
+
+test('footer shows whole run time when the run start is known', () => {
+  const r = clone(fixtures.demoB);
+  r.input.runStartedAt = '2026-12-04T18:00:00.000Z';
+  r.publishedAt = '2026-12-04T18:03:05.000Z';
+  const out = renderComment(r);
+  assert.match(out, /Run time: 3m 5s/);
+  assert.match(out, /Capture time: 1m 42s/);
 });

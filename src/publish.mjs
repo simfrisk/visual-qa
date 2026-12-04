@@ -38,6 +38,8 @@ async function main(file) {
     shot.assetUrl = assetUrl(repo, config.assetBranch, shot.assetPath);
   }
 
+  result.publishedAt = new Date().toISOString();
+
   if (dry) {
     const dir = path.join('out', runId);
     await mkdir(dir, { recursive: true });

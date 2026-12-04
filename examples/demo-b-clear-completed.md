@@ -4,7 +4,7 @@ Adds a "Clear completed" button under the todo list. It removes every todo that 
 
 - `server.js`: new route `DELETE /api/todos/completed`. It deletes rows where `completed = 1` and returns `{ "deleted": <number> }`. It is registered above `DELETE /api/todos/:id` so Express does not read `completed` as an id.
 - `public/index.html`: the button, full card width, using the existing button style. It calls the route and then reloads the list.
-- `public/index.html`: each todo checkbox now has an `aria-label` like `Mark "Buy milk" done`. This is a small extra change so the visual QA capture can find a checkbox by name. It also gives screen readers a name for the checkbox.
+- `public/index.html`: each todo checkbox now has an `aria-label` like `Mark "Buy milk" done`. This is a small extra change so the visual QA capture can find a checkbox by name (the after side targets `checkbox "Buy milk"`; master has no labels, so the before side uses `near`). It also gives screen readers a name for the checkbox.
 
 Label: `visual-qa`
 
@@ -22,10 +22,11 @@ compare:
     text: Call mum
     submit: true
     waitForText: Call mum
-  - check: checkbox
-    nth: 1
+  - check:
+      before: checkbox near "Buy milk"
+      after: checkbox "Buy milk"
     shot: viewport
-    caption: Two todos, one done. Before has no Clear completed button
+    caption: Two todos, Buy milk done. Before has no Clear completed button
 walkthrough:
   - type: textbox "Add a new task..."
     text: Water plants
@@ -33,8 +34,7 @@ walkthrough:
     waitForText: Water plants
     shot: viewport
     caption: 1. Add a todo
-  - check: checkbox
-    nth: 0
+  - check: checkbox "Water plants"
     shot: viewport
     caption: 2. Tick it as done
   - click: button "Clear completed"
@@ -42,5 +42,5 @@ walkthrough:
     caption: 3. Press Clear completed
   - wait: 1000
     shot: viewport
-    caption: 4. Only the unfinished todos are left
+    caption: 4. Buy milk and Water plants are gone, Call mum is left
 ```

@@ -30,4 +30,4 @@ VQA_DRY_RUN=1 node src/publish.mjs path/to/result.json   # writes out/<runId>/co
 - A screenshot shows that the page rendered and the clicks worked, not that the data is right. Not a pixel-diff tool.
 - Non-visual changes get "No visual change to show".
 - Screenshots in a public repo are public. Desktop viewport only. Fork PRs are skipped.
-- A run takes roughly 10 to 20 minutes, mostly the two app builds.
+- A run takes a few minutes for a small Node app, longer for bigger builds. The two app builds dominate.
