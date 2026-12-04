@@ -1,0 +1,9 @@
+{
+  "repos": ["simfrisk/simple-todo-app"],
+  "label": "visual-qa",
+  "assetBranch": "visualqa-assets",
+  "browserhandInstance": "visualqa",
+  "maxShotsPerPr": 12,
+  "maxPrsPerRun": 2,
+  "defaultViewport": { "width": 1280, "height": 800 }
+}

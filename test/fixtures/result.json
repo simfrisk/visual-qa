@@ -1,0 +1,291 @@
+{
+  "demoA": {
+    "input": {
+      "runId": "pr1-0a1b2c3",
+      "repo": "simfrisk/simple-todo-app",
+      "prNumber": 1,
+      "baseRef": "master",
+      "headRef": "demo/button-new",
+      "baseSha": "0b2a0808c9f1e2d3a4b5c6d7e8f901234567abcd",
+      "headSha": "ebb46c1d2e3f40516273849a5b6c7d8e9f0a1b2c",
+      "beforeUrl": "https://smooth-dome-vqab1.apps.liivo.io",
+      "afterUrl": "https://smooth-dome-vqaa1.apps.liivo.io",
+      "spec": {
+        "version": 1,
+        "mode": "before-after",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "setup": [],
+        "compare": [
+          {
+            "id": "c1",
+            "action": "shot",
+            "path": "/",
+            "shot": "viewport",
+            "caption": "Start page, empty list"
+          },
+          {
+            "id": "c2",
+            "action": "shot",
+            "target": {
+              "before": {
+                "role": "button",
+                "name": "Add"
+              },
+              "after": {
+                "role": "button",
+                "name": "New"
+              }
+            },
+            "shot": "element",
+            "caption": "The add button label"
+          }
+        ],
+        "walkthrough": [],
+        "source": "pr-description"
+      },
+      "outDir": "/tmp/vqa/pr1-0a1b2c3"
+    },
+    "startedAt": "2026-12-04T19:30:12.000Z",
+    "finishedAt": "2026-12-04T19:31:05.000Z",
+    "shots": [
+      {
+        "stepId": "c1",
+        "side": "before",
+        "section": "compare",
+        "order": 1,
+        "file": "/tmp/vqa/pr1-0a1b2c3/compare-c1-before.png",
+        "assetPath": "pr-1/pr1-0a1b2c3/compare-c1-before.png",
+        "assetUrl": "https://raw.githubusercontent.com/simfrisk/simple-todo-app/visualqa-assets/pr-1/pr1-0a1b2c3/compare-c1-before.png",
+        "caption": "Start page, empty list",
+        "ok": true
+      },
+      {
+        "stepId": "c1",
+        "side": "after",
+        "section": "compare",
+        "order": 1,
+        "file": "/tmp/vqa/pr1-0a1b2c3/compare-c1-after.png",
+        "assetPath": "pr-1/pr1-0a1b2c3/compare-c1-after.png",
+        "assetUrl": "https://raw.githubusercontent.com/simfrisk/simple-todo-app/visualqa-assets/pr-1/pr1-0a1b2c3/compare-c1-after.png",
+        "caption": "Start page, empty list",
+        "ok": true
+      },
+      {
+        "stepId": "c2",
+        "side": "before",
+        "section": "compare",
+        "order": 2,
+        "file": "/tmp/vqa/pr1-0a1b2c3/compare-c2-before.png",
+        "assetPath": "pr-1/pr1-0a1b2c3/compare-c2-before.png",
+        "assetUrl": "https://raw.githubusercontent.com/simfrisk/simple-todo-app/visualqa-assets/pr-1/pr1-0a1b2c3/compare-c2-before.png",
+        "caption": "The add button label",
+        "ok": true
+      },
+      {
+        "stepId": "c2",
+        "side": "after",
+        "section": "compare",
+        "order": 2,
+        "file": "/tmp/vqa/pr1-0a1b2c3/compare-c2-after.png",
+        "assetPath": "pr-1/pr1-0a1b2c3/compare-c2-after.png",
+        "assetUrl": "https://raw.githubusercontent.com/simfrisk/simple-todo-app/visualqa-assets/pr-1/pr1-0a1b2c3/compare-c2-after.png",
+        "caption": "The add button label",
+        "ok": true
+      }
+    ],
+    "consoleErrors": [],
+    "agentNotes": [
+      "The button now reads New.",
+      "The empty state still says \"Add one above!\", which no longer matches the button."
+    ],
+    "status": "ok"
+  },
+  "demoB": {
+    "input": {
+      "runId": "pr2-4d5e6f7",
+      "repo": "simfrisk/simple-todo-app",
+      "prNumber": 2,
+      "baseRef": "master",
+      "headRef": "demo/clear-completed",
+      "baseSha": "0b2a0808c9f1e2d3a4b5c6d7e8f901234567abcd",
+      "headSha": "12136a0f1e2d3c4b5a69788796a5b4c3d2e1f001",
+      "beforeUrl": "https://smooth-dome-vqab2.apps.liivo.io",
+      "afterUrl": "https://smooth-dome-vqaa2.apps.liivo.io",
+      "spec": {
+        "version": 1,
+        "mode": "both",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "setup": [
+          {
+            "id": "s1",
+            "action": "open",
+            "path": "/"
+          }
+        ],
+        "compare": [
+          {
+            "id": "c1",
+            "action": "type",
+            "target": {
+              "role": "textbox",
+              "name": "Add a new task..."
+            },
+            "text": "Buy milk",
+            "submit": true,
+            "waitForText": "Buy milk"
+          },
+          {
+            "id": "c2",
+            "action": "type",
+            "target": {
+              "role": "textbox",
+              "name": "Add a new task..."
+            },
+            "text": "Call mum",
+            "submit": true,
+            "waitForText": "Call mum"
+          },
+          {
+            "id": "c3",
+            "action": "check",
+            "target": {
+              "role": "checkbox",
+              "name": "",
+              "nth": 1
+            },
+            "shot": "viewport",
+            "caption": "Two todos, one done. Before has no Clear completed button"
+          }
+        ],
+        "walkthrough": [
+          {
+            "id": "w1",
+            "action": "type",
+            "target": {
+              "role": "textbox",
+              "name": "Add a new task..."
+            },
+            "text": "Water plants",
+            "submit": true,
+            "waitForText": "Water plants",
+            "shot": "viewport",
+            "caption": "1. Add a todo"
+          },
+          {
+            "id": "w2",
+            "action": "check",
+            "target": {
+              "role": "checkbox",
+              "name": "",
+              "nth": 0
+            },
+            "shot": "viewport",
+            "caption": "2. Tick it as done"
+          },
+          {
+            "id": "w3",
+            "action": "click",
+            "target": {
+              "role": "button",
+              "name": "Clear completed"
+            },
+            "shot": "viewport",
+            "caption": "3. Press Clear completed"
+          },
+          {
+            "id": "w4",
+            "action": "wait",
+            "waitMs": 1000,
+            "shot": "viewport",
+            "caption": "4. Only the unfinished todos are left"
+          }
+        ],
+        "source": "pr-description"
+      },
+      "outDir": "/tmp/vqa/pr2-4d5e6f7"
+    },
+    "startedAt": "2026-12-04T19:34:40.000Z",
+    "finishedAt": "2026-12-04T19:36:22.000Z",
+    "shots": [
+      {
+        "stepId": "c3",
+        "side": "before",
+        "section": "compare",
+        "order": 1,
+        "file": "/tmp/vqa/pr2-4d5e6f7/compare-c3-before.png",
+        "assetPath": "pr-2/pr2-4d5e6f7/compare-c3-before.png",
+        "assetUrl": "https://raw.githubusercontent.com/simfrisk/simple-todo-app/visualqa-assets/pr-2/pr2-4d5e6f7/compare-c3-before.png",
+        "caption": "Two todos, one done. Before has no Clear completed button",
+        "ok": true
+      },
+      {
+        "stepId": "c3",
+        "side": "after",
+        "section": "compare",
+        "order": 1,
+        "file": "/tmp/vqa/pr2-4d5e6f7/compare-c3-after.png",
+        "assetPath": "pr-2/pr2-4d5e6f7/compare-c3-after.png",
+        "assetUrl": "https://raw.githubusercontent.com/simfrisk/simple-todo-app/visualqa-assets/pr-2/pr2-4d5e6f7/compare-c3-after.png",
+        "caption": "Two todos, one done. Before has no Clear completed button",
+        "ok": true
+      },
+      {
+        "stepId": "w1",
+        "side": "after",
+        "section": "walkthrough",
+        "order": 1,
+        "file": "/tmp/vqa/pr2-4d5e6f7/walkthrough-w1.png",
+        "assetPath": "pr-2/pr2-4d5e6f7/walkthrough-w1.png",
+        "assetUrl": "https://raw.githubusercontent.com/simfrisk/simple-todo-app/visualqa-assets/pr-2/pr2-4d5e6f7/walkthrough-w1.png",
+        "caption": "1. Add a todo",
+        "ok": true
+      },
+      {
+        "stepId": "w2",
+        "side": "after",
+        "section": "walkthrough",
+        "order": 2,
+        "file": "/tmp/vqa/pr2-4d5e6f7/walkthrough-w2.png",
+        "assetPath": "pr-2/pr2-4d5e6f7/walkthrough-w2.png",
+        "assetUrl": "https://raw.githubusercontent.com/simfrisk/simple-todo-app/visualqa-assets/pr-2/pr2-4d5e6f7/walkthrough-w2.png",
+        "caption": "2. Tick it as done",
+        "ok": true
+      },
+      {
+        "stepId": "w3",
+        "side": "after",
+        "section": "walkthrough",
+        "order": 3,
+        "file": "/tmp/vqa/pr2-4d5e6f7/walkthrough-w3.png",
+        "assetPath": "pr-2/pr2-4d5e6f7/walkthrough-w3.png",
+        "assetUrl": "https://raw.githubusercontent.com/simfrisk/simple-todo-app/visualqa-assets/pr-2/pr2-4d5e6f7/walkthrough-w3.png",
+        "caption": "3. Press Clear completed",
+        "ok": true
+      },
+      {
+        "stepId": "w4",
+        "side": "after",
+        "section": "walkthrough",
+        "order": 4,
+        "file": "/tmp/vqa/pr2-4d5e6f7/walkthrough-w4.png",
+        "assetPath": "pr-2/pr2-4d5e6f7/walkthrough-w4.png",
+        "assetUrl": "https://raw.githubusercontent.com/simfrisk/simple-todo-app/visualqa-assets/pr-2/pr2-4d5e6f7/walkthrough-w4.png",
+        "caption": "4. Only the unfinished todos are left",
+        "ok": true
+      }
+    ],
+    "consoleErrors": [],
+    "agentNotes": [
+      "Clear completed appears only once a todo is ticked, and sits under the list at full card width.",
+      "After pressing it, only the unfinished todos remain.",
+      "Todo checkboxes now carry an aria-label, so they have a readable name in the snapshot."
+    ],
+    "status": "ok"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "visual-qa",
+  "version": "0.1.0",
+  "description": "Real-browser before and after screenshots for pull requests, posted as a PR comment.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "check": "tsc -p .",
+    "test": "node test/resolve.test.mjs && node test/capture.test.mjs && node test/report.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}

@@ -1,0 +1,60 @@
+# The visualqa block
+
+Put a fenced code block with the info string `visualqa` in the PR description. YAML inside. The agent turns it into JSON (`CaptureSpec` in `types/index.d.ts`); the scripts never read YAML.
+
+````markdown
+```visualqa
+mode: before-after
+viewport: 1280x800
+compare:
+  - open: /
+    shot: viewport
+    caption: Start page, empty list
+  - shot: element
+    target:
+      before: button "Add"
+      after: button "New"
+    caption: The add button label
+```
+````
+
+## Top level
+
+| Key | Meaning |
+|---|---|
+| `mode` | `before-after`: run `setup` and `compare` on both apps. `walkthrough`: run `setup` and `walkthrough` on the after app only (`compare` is skipped). `both`: all three. |
+| `viewport` | `WIDTHxHEIGHT`, default 1280x800 |
+| `setup` | Steps run on every side that runs, never screenshotted. Use to seed data. |
+| `compare` | Steps run on both sides. Every `shot` becomes a before and after pair with one caption. |
+| `walkthrough` | Steps run on the after app only, continuing from the state `compare` left behind. Every `shot` becomes a numbered step. |
+
+## Steps
+
+One action per step: `open`, `click`, `type`, `check`, `press`, `wait`, `shot`.
+
+| Step | Fields |
+|---|---|
+| `open: /path` | Path relative to the app URL |
+| `click: button "Name"` | Target |
+| `type: textbox "Name"` | Target plus `text:` and optional `submit: true` (press Enter) |
+| `check: checkbox` | Target (clicks it) |
+| `press: Enter` | A key |
+| `wait: 1000` | Pause in milliseconds |
+| `shot: viewport` | Screenshot kinds: `viewport`, `fullPage`, `element` |
+
+Any step may also carry `waitForText: "text"` (wait until visible after the action) and `shot:` plus `caption:` (screenshot after the step). A step with `shot` needs a `caption`. `shot: element` needs a `target`.
+
+## Targets
+
+`role "name"` is what the accessibility tree shows: `button "Add"`, `textbox "Add a new task..."`. A textbox is named by its placeholder.
+
+- Name match: exact first, then case-insensitive contains.
+- `nth: 1` picks the second match, counted in page order, from 0.
+- **Unlabeled elements** (todo checkboxes have no name): give just the role, for example `checkbox`, with `nth`, or add `near: "Buy milk"` to pick the checkbox beside that text.
+- **Text changes**: give a target per side, `before: button "Add"` and `after: button "New"`.
+
+## Limits
+
+- At most 12 screenshots per PR. A compare shot counts twice. Extra shots are dropped and noted.
+- No block: the agent reads the diff and writes a spec, and the comment says so.
+- Not a visual change: the comment says "No visual change to show".

@@ -1,0 +1,42 @@
+{
+  "input": {
+    "runId": "pr1-1a2b3c4",
+    "repo": "simfrisk/simple-todo-app",
+    "prNumber": 1,
+    "baseRef": "master",
+    "headRef": "demo/button-new",
+    "baseSha": "0b2a0800000000000000000000000000000000aa",
+    "headSha": "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
+    "beforeUrl": "https://before.example.test",
+    "afterUrl": "https://after.example.test",
+    "spec": {
+      "version": 1,
+      "mode": "before-after",
+      "viewport": { "width": 1280, "height": 800 },
+      "setup": [],
+      "compare": [
+        { "id": "c1", "action": "open", "path": "/", "shot": "viewport", "caption": "Start page, empty list" },
+        { "id": "c2", "action": "shot", "shot": "element", "target": { "before": { "role": "button", "name": "Add" }, "after": { "role": "button", "name": "New" } }, "caption": "The add button label" }
+      ],
+      "walkthrough": [],
+      "source": "pr-description"
+    },
+    "outDir": "/tmp/vqa/pr1-1a2b3c4"
+  },
+  "startedAt": "2026-12-04T18:30:00.000Z",
+  "finishedAt": "2026-12-04T18:31:12.000Z",
+  "shots": [
+    { "stepId": "c1", "side": "before", "section": "compare", "order": 1, "file": "/tmp/vqa/pr1-1a2b3c4/compare-c1-before.png", "caption": "Start page, empty list", "ok": true },
+    { "stepId": "c1", "side": "after", "section": "compare", "order": 1, "file": "/tmp/vqa/pr1-1a2b3c4/compare-c1-after.png", "caption": "Start page, empty list", "ok": true },
+    { "stepId": "c2", "side": "before", "section": "compare", "order": 2, "file": "/tmp/vqa/pr1-1a2b3c4/compare-c2-before.png", "caption": "The add button label", "ok": true },
+    { "stepId": "c2", "side": "after", "section": "compare", "order": 2, "file": "/tmp/vqa/pr1-1a2b3c4/compare-c2-after.png", "caption": "The add button label", "ok": false, "error": "element_not_actionable: element is covered" }
+  ],
+  "consoleErrors": [
+    { "side": "after", "text": "Failed to load resource: the server responded with a status of 404 (favicon.ico)" }
+  ],
+  "agentNotes": [
+    "The button now reads New.",
+    "The empty state still says 'Add one above!', which no longer matches the button."
+  ],
+  "status": "partial"
+}
