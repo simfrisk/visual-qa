@@ -2,7 +2,7 @@
 
 Real-browser before and after screenshots for pull requests. An OSC agent task deploys the base branch and the PR branch as throwaway My Apps, drives both with real clicks in Chromium (OSC service Browserhand), looks at the pictures, and posts one PR comment.
 
-Pilot target: `simfrisk/simple-todo-app`. Zero runtime dependencies, plain Node 18+ ES modules.
+Pilot target: `simfrisk/simple-todo-app`. Plain Node 18+ ES modules. The screenshot task has no runtime dependencies; only the video task needs `npm ci` (for ffmpeg-static).
 
 ## How it runs
 
@@ -23,6 +23,16 @@ VQA_DRY_RUN=1 node src/publish.mjs path/to/result.json   # writes out/<runId>/co
 ```
 
 `capture.mjs` reads the Browserhand token from `BROWSERHAND_TOKEN` or the file named by `BROWSERHAND_TOKEN_FILE`. The header is `x-jwt: Bearer <token>`. The token is never logged or written to a result file.
+
+## Video task
+
+A second, separate task records the PR's flow as a GIF and MP4 instead of screenshots. Label `visual-qa-video`, report marker `[visualqa-video]: # "run sha=..."`, temp app `vqav<PR>` (PR branch only), steps in [docs/visualqa-video-task-prompt.md](docs/visualqa-video-task-prompt.md). Both tasks can run at once.
+
+- `node src/video.mjs prs` lists PRs still needing a video
+- `node src/video.mjs record run.json` drives Browserhand with a screenshot loop (two overlapping requests, falls back to one), pauses around each action so steps are readable, and stitches frames with their real timing
+- `node src/video.mjs publish result.json` uploads to `visualqa-assets` under `video/pr-<n>/<runId>/` and posts one comment (`VQA_DRY_RUN=1` writes `out/<runId>/video-comment.md` instead)
+
+Pauses and hold come from `videoPauseBeforeMs`, `videoPauseAfterMs`, `videoEndHoldMs` in `config.json`, and `videoPace: slow|normal|fast` in the spec. Captions are drawn into the video when the ffmpeg build has `drawtext`; the comment always carries the numbered caption timeline. Font: DejaVu Sans Bold, licence in `fonts/`.
 
 ## Limits
 

@@ -9,10 +9,13 @@
   },
   "scripts": {
     "check": "tsc -p .",
-    "test": "node test/resolve.test.mjs && node test/capture.test.mjs && node test/report.test.mjs"
+    "test": "node test/resolve.test.mjs && node test/capture.test.mjs && node test/report.test.mjs && node test/video.test.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "typescript": "^5.6.0"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.3.0"
   }
 }

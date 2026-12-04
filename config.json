@@ -1,6 +1,11 @@
 {
   "repos": ["simfrisk/simple-todo-app"],
   "label": "visual-qa",
+  "videoLabel": "visual-qa-video",
+  "videoPauseBeforeMs": 800,
+  "videoPauseAfterMs": 1500,
+  "videoEndHoldMs": 2500,
+  "videoOverlap": true,
   "assetBranch": "visualqa-assets",
   "browserhandInstance": "visualqa",
   "maxShotsPerPr": 12,

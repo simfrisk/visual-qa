@@ -55,6 +55,7 @@ export interface CaptureSpec {
   compare: CaptureStep[];      // run on BOTH sides; every shot becomes a before/after pair
   walkthrough: CaptureStep[];  // run on the AFTER side only; shots become a numbered strip
   source: 'pr-description' | 'agent-written';
+  videoPace?: 'slow' | 'normal' | 'fast';  // video task only: scales the pauses around each action
 }
 
 /** Input file for src/capture.mjs, written by Claude. */
@@ -133,6 +134,11 @@ export interface Snapshot {
 export interface Config {
   repos: string[];
   label: string;
+  videoLabel?: string;     // label of the video task, separate from label
+  videoPauseBeforeMs?: number;  // pause before each recorded action, default 800
+  videoPauseAfterMs?: number;   // pause after each recorded action, default 1500
+  videoEndHoldMs?: number;      // hold on the last frame, default 2500
+  videoOverlap?: boolean;       // two overlapping screenshot requests, default true
   assetBranch: string;
   browserhandInstance: string;
   maxShotsPerPr: number;
