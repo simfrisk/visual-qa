@@ -40,7 +40,7 @@ function errText(e) {
  * @param {VideoRunInput} input
  * @param {{ client: BrowserhandClient, sleep?: (ms: number) => Promise<void>, now?: () => number,
  *   pace?: { beforeMs: number, afterMs: number }, overlap?: boolean }} deps
- * @returns {Promise<{ frames: Array<FrameMeta & { buf: Buffer }>, latencies: number[], notes: string[], section: 'walkthrough' | 'compare', failedSteps: number, opened: boolean, overlapUsed: boolean }>}
+ * @returns {Promise<{ frames: Array<FrameMeta & { buf: Buffer }>, latencies: number[], notes: string[], section: 'walkthrough' | 'compare', failedSteps: number, opened: boolean, overlapUsed: boolean, captured: number, captureSpanS: number }>}
  */
 export async function collectFrames(input, deps) {
   const { client } = deps;
@@ -49,7 +49,7 @@ export async function collectFrames(input, deps) {
   const t0 = clock();
   const now = () => clock() - t0;
   const { section, setup, steps } = videoSteps(input.spec);
-  const pace = deps.pace ?? { beforeMs: 800, afterMs: 1500 };
+  const pace = deps.pace ?? { beforeMs: 500, afterMs: 1000 };
 
   /** @type {Array<FrameMeta & { buf: Buffer }>} */
   const frames = [];
@@ -93,8 +93,13 @@ export async function collectFrames(input, deps) {
     }
   }
 
-  /** @param {CaptureStep} step */
-  async function act(step) {
+  /**
+   * Run one step. When recorded, a click, check or type first hovers the target and then
+   * pauses, so the hover style is on screen before the press. A failed hover is only noted.
+   * @param {CaptureStep} step
+   * @param {boolean} [recorded]
+   */
+  async function act(step, recorded = false) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         if (step.action === 'open') {
@@ -103,6 +108,15 @@ export async function collectFrames(input, deps) {
         } else if (step.action === 'click' || step.action === 'check' || step.action === 'type') {
           const snap = await client.snapshot(sid);
           const { ref } = resolveTarget(pickTarget(step.target, 'after'), snap.nodes);
+          if (recorded) {
+            try {
+              await client.hover(sid, ref);
+            } catch (e) {
+              const note = `Hover before ${step.id} failed (${errText(e)}), clicked without it.`;
+              if (!notes.includes(note)) notes.push(note);
+            }
+            await sleep(pace.beforeMs);
+          }
           if (step.action === 'type') await client.type(sid, ref, step.text ?? '', step.submit);
           else await client.click(sid, ref);
         } else if (step.action === 'press') {
@@ -165,11 +179,12 @@ export async function collectFrames(input, deps) {
       const { step, caption: c } = steps[i];
       caption = c;
       const plain = step.action === 'wait' || step.action === 'shot';
+      const targeted = step.action === 'click' || step.action === 'check' || step.action === 'type';
       const started = now();
       try {
         // the caption covers the step including its pauses, a shot step is only a caption marker
-        if (!plain) await sleep(pace.beforeMs);
-        await act(step);
+        if (!plain && !targeted) await sleep(pace.beforeMs);
+        await act(step, true);
         await sleep(pace.afterMs);
         if (overlapUsed && !secondStandDown && !plain && !step.waitForText && now() - started - (pace.beforeMs + pace.afterMs) / 1000 > SLOW_ACTION_S) {
           secondStandDown = true;
@@ -192,8 +207,11 @@ export async function collectFrames(input, deps) {
       // the idle timeout frees the slot anyway
     }
   }
+  frames.sort((a, b) => a.t - b.t);
+  const captured = frames.length;
+  const captureSpanS = captured > 1 ? frames[captured - 1].t - frames[0].t : 0;
   const kept = cleanFrames(frames);
-  return { frames: kept, latencies, notes, section, failedSteps, opened, overlapUsed: overlapUsed && !secondStandDown };
+  return { frames: kept, latencies, notes, section, failedSteps, opened, overlapUsed: overlapUsed && !secondStandDown, captured, captureSpanS };
 }
 
 /**
@@ -279,7 +297,7 @@ export async function runRecording(input, deps) {
     agentNotes: [],
   };
   if (col.frames.length < 2 || !col.opened && col.failedSteps > 0) {
-    return { ...base, finishedAt: new Date().toISOString(), frames: col.frames.length, fps: 0, overlap: false, latencyAvgS: 0, durationS: 0, burnedIn: false, files: { gif: '', mp4: '' }, sizesMb: { gif: 0, mp4: 0 }, captions: [], status: 'failed' };
+    return { ...base, finishedAt: new Date().toISOString(), frames: col.frames.length, fps: 0, captured: col.captured, captureFps: 0, singleLoopFps: 0, overlap: false, latencyAvgS: 0, durationS: 0, burnedIn: false, files: { gif: '', mp4: '' }, sizesMb: { gif: 0, mp4: 0 }, captions: [], status: 'failed' };
   }
   const enc = await encode(col.frames, input.outDir, { endHoldS: pace.endHoldS });
   const recSeconds = enc.recSeconds;
@@ -290,6 +308,9 @@ export async function runRecording(input, deps) {
     finishedAt: new Date().toISOString(),
     frames: col.frames.length,
     fps,
+    captured: col.captured,
+    captureFps: col.captureSpanS > 0 ? col.captured / col.captureSpanS : 0,
+    singleLoopFps: lat > 0 ? 1 / lat : 0,
     overlap: col.overlapUsed,
     latencyAvgS: lat,
     durationS: enc.durationS,

@@ -48,7 +48,7 @@ async function record(file) {
   const result = await runRecording(input, { client, config });
   const out = path.join(input.outDir, 'result.json');
   await writeFile(out, JSON.stringify(result, null, 2));
-  console.log(`record ${result.status}: ${result.frames} frames, ${result.fps.toFixed(1)} fps achieved (${result.overlap ? 'two overlapping requests' : 'one request at a time'})`);
+  console.log(`record ${result.status}: ${result.captured} captured, ${result.frames} unique frames, ${result.captureFps.toFixed(1)} captures per second (${result.overlap ? 'two overlapping requests' : 'one request at a time'}, one loop alone about ${result.singleLoopFps.toFixed(1)})`);
   console.log(`latency avg ${result.latencyAvgS.toFixed(2)} s, duration ${result.durationS.toFixed(1)} s, gif ${result.sizesMb.gif} MB, mp4 ${result.sizesMb.mp4} MB`);
   console.log(result.burnedIn ? 'captions burned in' : 'captions not burned in (ffmpeg build lacks drawtext)');
   console.log(`Wrote ${out}`);

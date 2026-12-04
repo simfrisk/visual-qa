@@ -36,6 +36,18 @@ export async function planVideoPrs(prs, hasReport) {
   return { todo, skipped };
 }
 
+/**
+ * Say which mode ran and, when the data allows, whether the overlap raised the rate.
+ * @param {VideoResult} r
+ */
+function overlapLine(r) {
+  if (!r.overlap) return 'one request at a time';
+  if (r.singleLoopFps <= 0) return 'two overlapping requests';
+  const gain = r.captureFps / r.singleLoopFps;
+  const verdict = gain >= 1.3 ? 'overlap raised the rate' : 'overlap did not raise the rate';
+  return `two overlapping requests, one loop alone would give about ${r.singleLoopFps.toFixed(1)}, ${verdict}`;
+}
+
 /** @param {number} n */
 const mb = (n) => `${n.toFixed(2)} MB`;
 
@@ -76,12 +88,12 @@ export function renderVideoComment(result) {
     '#### Run details',
     '',
     `- App: ${i.appName}, branch \`${i.headRef}\``,
-    `- Frames: ${result.frames}, about ${result.fps.toFixed(1)} fps while recording (${result.overlap ? 'two overlapping requests' : 'one request at a time'})`,
+    `- Frames: ${result.captured} captured (${result.frames} unique), about ${result.captureFps.toFixed(1)} captures per second (${overlapLine(result)})`,
     `- Duration: ${result.durationS.toFixed(1)} s`,
     `- GIF ${mb(result.sizesMb.gif)}, MP4 ${mb(result.sizesMb.mp4)}`,
     `- Status: ${result.status}`,
     '',
-    'Real Chromium recording via Browserhand, a frame every ~0.2 s, not a screen capture.',
+    'Real Chromium screenshots via Browserhand, stitched into a flipbook. Unchanged frames are held, not repeated.',
     '',
   );
   return out.join('\n');

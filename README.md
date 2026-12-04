@@ -32,7 +32,7 @@ A second, separate task records the PR's flow as a GIF and MP4 instead of screen
 - `node src/video.mjs record run.json` drives Browserhand with a screenshot loop (two overlapping requests, falls back to one), pauses around each action so steps are readable, and stitches frames with their real timing
 - `node src/video.mjs publish result.json` uploads to `visualqa-assets` under `video/pr-<n>/<runId>/` and posts one comment (`VQA_DRY_RUN=1` writes `out/<runId>/video-comment.md` instead)
 
-Pauses and hold come from `videoPauseBeforeMs`, `videoPauseAfterMs`, `videoEndHoldMs` in `config.json`, and `videoPace: slow|normal|fast` in the spec. Captions are drawn into the video when the ffmpeg build has `drawtext`; the comment always carries the numbered caption timeline. Font: DejaVu Sans Bold, licence in `fonts/`.
+Each click, check and type first hovers its target, so the hover style shows before the press. Pauses and hold come from `videoPauseBeforeMs`, `videoPauseAfterMs`, `videoEndHoldMs` in `config.json`, and `videoPace: slow|normal|fast` in the spec. Captions are drawn into the video when the ffmpeg build has `drawtext`; the comment always carries the numbered caption timeline. Font: DejaVu Sans Bold, licence in `fonts/`.
 
 ## Limits
 

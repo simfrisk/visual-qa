@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Recipe part 2: Visual QA video</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; max-width: 860px; margin: 32px auto; padding: 0 20px; line-height: 1.55; color: #1f2328; }
+  h1 { font-size: 26px; margin-bottom: 4px; }
+  h2 { font-size: 20px; margin-top: 36px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+  code { background: #f3f4f6; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  pre { background: #f6f8fa; border: 1px solid #e5e7eb; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; line-height: 1.45; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 10px 0; }
+  th, td { border: 1px solid #ddd; padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: #f6f8fa; }
+  .note { background: #fff8e6; border-left: 4px solid #f0b429; padding: 10px 14px; border-radius: 4px; margin: 14px 0; }
+  .ok { background: #ecfdf3; border-left: 4px solid #12b76a; padding: 10px 14px; border-radius: 4px; margin: 14px 0; }
+  .muted { color: #6b7280; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<h1>Recipe part 2: Visual QA video</h1>
+<p class="muted">Written 2026-12-04. Builds on part 1 ("Recipe: Visual QA screenshots on pull requests"). Do part 1 first: the video task uses the same workspace setup, engine repo and Browserhand instance.</p>
+
+<div class="ok">
+<b>What it does:</b> put the label <code>visual-qa-video</code> on a pull request and start the "Visual QA Video" task. It deploys the PR branch as one temporary My App, clicks through the steps from the PR description in Browserhand while taking screenshots several times a second, stitches them into a GIF and an MP4 with ffmpeg, and posts one comment with the GIF playing inline, an MP4 link and a timeline of the steps. Then it deletes the temporary app.
+</div>
+
+<p><b>Examples:</b> <a href="https://github.com/simfrisk/simple-todo-app/pull/5">simple-todo-app#5</a> (dark mode switch, has both the screenshot report and the video), <a href="https://github.com/simfrisk/simple-todo-app/pull/4">#4</a> (export with a progress bar, early spike version).</p>
+
+<h2>1. Two tasks, side by side</h2>
+<table>
+  <tr><th></th><th>Visual QA (part 1)</th><th>Visual QA Video (part 2)</th></tr>
+  <tr><td>Label</td><td><code>visual-qa</code></td><td><code>visual-qa-video</code></td></tr>
+  <tr><td>Output</td><td>Before/after screenshots and numbered steps</td><td>GIF + MP4 of the flow, with a step timeline</td></tr>
+  <tr><td>Temporary apps</td><td><code>vqab&lt;PR&gt;</code> (base) and <code>vqaa&lt;PR&gt;</code> (PR)</td><td><code>vqav&lt;PR&gt;</code> (PR branch only)</td></tr>
+  <tr><td>Instructions file</td><td><code>docs/visualqa-task-prompt.md</code></td><td><code>docs/visualqa-video-task-prompt.md</code></td></tr>
+  <tr><td>Comment marker</td><td><code>[visualqa]: #</code></td><td><code>[visualqa-video]: #</code></td></tr>
+</table>
+<p>Both read the same <code>visualqa</code> block in the PR description. Put both labels on a PR to get both reports. They can run at the same time without clashing.</p>
+
+<h2>2. Extra setup on top of part 1</h2>
+<ol>
+  <li><b>Engine repo:</b> the video code is already in <a href="https://github.com/simfrisk/visual-qa">simfrisk/visual-qa</a> (files <code>src/video*.mjs</code>, <code>docs/visualqa-video-task-prompt.md</code>, <code>fonts/</code>). If you copied the repo for part 1 before 2026-12-04, copy it again or pull the changes.</li>
+  <li><b>Workspace name:</b> in <code>docs/visualqa-video-task-prompt.md</code>, change <code>videodemo</code> to your workspace, and the list of apps never to touch, exactly as for part 1.</li>
+  <li><b>Label:</b> <code>gh label create visual-qa-video -R &lt;owner&gt;/&lt;repo&gt; --color 0EA5E9 --description "Post a flipbook video of the flow on this PR"</code></li>
+  <li><b>Agent task:</b>
+    <table>
+      <tr><th>Field</th><th>Value</th></tr>
+      <tr><td>Name</td><td>Visual QA Video</td></tr>
+      <tr><td>Runtime</td><td><code>birme-claude-runner</code>, manual</td></tr>
+      <tr><td>Prompt</td><td><code>Read the file docs/visualqa-video-task-prompt.md and do exactly what it says.</code></td></tr>
+      <tr><td>Repository</td><td><code>https://github.com/&lt;owner&gt;/visual-qa</code></td></tr>
+      <tr><td>GitHub connection / repos / access</td><td>same as part 1, <code>write</code></td></tr>
+      <tr><td>Max turns</td><td>120</td></tr>
+      <tr><td>allowedTools</td><td><b>leave empty</b></td></tr>
+    </table>
+  </li>
+</ol>
+
+<h2>3. Settings you can tune</h2>
+<ul>
+  <li><b>Pace per PR:</b> add <code>videoPace: slow</code>, <code>normal</code> or <code>fast</code> at the top of the visualqa block.</li>
+  <li><b>Defaults</b> in <code>config.json</code>: <code>videoPauseBeforeMs</code> (800), <code>videoPauseAfterMs</code> (1500, how long the result of each click stays on screen), <code>videoEndHoldMs</code> (2500), <code>videoOverlap</code> (two screenshot requests at once).</li>
+  <li>The video records the <code>walkthrough</code> steps, or the <code>compare</code> steps if there is no walkthrough. Setup steps are not recorded. Each step's <code>caption</code> becomes a line in the timeline.</li>
+  <li>Start the walkthrough from the screen you want the video to open on. In #5 the first try started on the wrong screen and the agent added a "Click Settings" step itself.</li>
+</ul>
+
+<h2>4. Setup prompt</h2>
+<p>Paste into Claude Code on the Mac after part 1 is set up.</p>
+<pre>Add the "Visual QA Video" task next to my existing Visual QA task.
+
+My values:
+- OSC workspace: &lt;WORKSPACE&gt;
+- Target repo:   &lt;OWNER&gt;/&lt;TARGET_REPO&gt;
+- Engine repo:   &lt;OWNER&gt;/visual-qa (already set up for screenshots)
+
+Reference: https://github.com/simfrisk/visual-qa (README "Video task",
+docs/visualqa-video-task-prompt.md). Example result:
+https://github.com/simfrisk/simple-todo-app/pull/5
+
+1. Confirm the active OSC workspace, that the screenshot task, the GitHub
+   connection, agent credentials and the Browserhand instance `visualqa`
+   exist. Do not change the screenshot task in any way.
+2. Make sure my engine repo has the video files from simfrisk/visual-qa.
+   If not, bring them over. Set the workspace name and the apps-never-to-
+   touch list in docs/visualqa-video-task-prompt.md. Run npm test. Show me
+   the diff and ask before pushing.
+3. Create the label visual-qa-video (color 0EA5E9) on the target repo.
+4. Create the task "Visual QA Video": birme-claude-runner, manual, prompt
+   exactly: Read the file docs/visualqa-video-task-prompt.md and do exactly what it says.
+   sourceUrl the engine repo, same GitHub connection with write on the
+   target repo, maxTurns 120. NEVER set allowedTools.
+5. Ask me, then test it on a small PR with a walkthrough block: add the
+   label, run the task, open the GIF and tell me if it shows the steps.
+   Confirm the vqav* app was deleted afterwards.
+
+Never print or save a token or a token download link. Ask before every
+push, PR or anything visible on GitHub.</pre>
+
+<h2>5. Limits</h2>
+<ul>
+  <li><b>A flipbook, not a screen recording.</b> Browserhand only takes screenshots, so the video is built from them. Fast animations can be missed. Screens that do not change are shown as one held frame.</li>
+  <li><b>No mouse pointer.</b> Browserhand cannot run script on the page or move a mouse, so the video cannot show where it clicks. The pauses around each click make the change visible instead.</li>
+  <li><b>No captions in the picture</b> when the task runs in the cloud: the ffmpeg there lacks the text filter. The timeline under the GIF replaces them.</li>
+  <li><b>Real recording</b> (smooth, with a pointer) works with Playwright on the Mac but not in Claude Runner: the runner image lacks Chromium's system libraries (<code>libglib-2.0.so.0</code>) and tasks are not root. It needs either those libraries in the runner image, or screen recording in Browserhand (on its roadmap).</li>
+  <li><b>Wording to fix:</b> the comment footer says "a frame every ~0.2 s" and the frame count counts unique frames only, so the reported fps looks low (0.9 on #5) even when playback is fine.</li>
+  <li><b>Cost:</b> about $0.15 to $0.40 of Claude quota per run, plus one temporary app for a few minutes.</li>
+</ul>
+
+</body>
+</html>

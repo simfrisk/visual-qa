@@ -56,11 +56,11 @@ test('caption spans merge repeats and the timeline is numbered', () => {
 });
 
 test('paceFor reads config and scales with videoPace', () => {
-  const cfg = /** @type {any} */ ({ videoPauseBeforeMs: 800, videoPauseAfterMs: 1500, videoEndHoldMs: 2500 });
-  assert.deepEqual(paceFor(cfg, {}), { beforeMs: 800, afterMs: 1500, endHoldS: 2.5 });
-  assert.equal(paceFor(cfg, { videoPace: 'slow' }).afterMs, 2400);
-  assert.equal(paceFor(cfg, { videoPace: 'fast' }).beforeMs, 400);
-  assert.deepEqual(paceFor(/** @type {any} */ ({}), {}), { beforeMs: 800, afterMs: 1500, endHoldS: 2.5 });
+  const cfg = /** @type {any} */ ({ videoPauseBeforeMs: 500, videoPauseAfterMs: 1000, videoEndHoldMs: 2000 });
+  assert.deepEqual(paceFor(cfg, {}), { beforeMs: 500, afterMs: 1000, endHoldS: 2 });
+  assert.equal(paceFor(cfg, { videoPace: 'slow' }).afterMs, 1600);
+  assert.equal(paceFor(cfg, { videoPace: 'fast' }).beforeMs, 250);
+  assert.deepEqual(paceFor(/** @type {any} */ ({}), {}), { beforeMs: 500, afterMs: 1000, endHoldS: 2 });
 });
 
 test('cleanFrames orders by time, caps the rate, drops identical frames, keeps the last', () => {
@@ -103,7 +103,7 @@ test('planVideoPrs splits todo and skipped', async () => {
 function sampleResult() {
   return {
     input: { runId: 'pr4-abcdef1', repo: 'simfrisk/simple-todo-app', prNumber: 4, headRef: 'demo/x', headSha: 'abcdef1234567890', appName: 'vqav4', appUrl: 'https://secret-app.example.test', spec: { source: 'agent-written' }, outDir: '/tmp/x' },
-    status: 'ok', frames: 40, fps: 6.2, overlap: true, latencyAvgS: 0.3, durationS: 21.5, burnedIn: false,
+    status: 'ok', frames: 14, fps: 1.2, captured: 40, captureFps: 4.5, singleLoopFps: 2.4, overlap: true, latencyAvgS: 0.3, durationS: 21.5, burnedIn: false,
     sizesMb: { gif: 1.2, mp4: 0.3 },
     assetUrls: { gif: 'https://github.com/simfrisk/simple-todo-app/raw/visualqa-assets/video/pr-4/pr4-abcdef1/flow.gif', mp4: 'https://github.com/simfrisk/simple-todo-app/raw/visualqa-assets/video/pr-4/pr4-abcdef1/flow.mp4' },
     captions: [{ n: 1, text: 'Open /', start: 0, end: 2.5 }, { n: 2, text: 'Click Settings', start: 2.5, end: 5 }],
@@ -123,8 +123,9 @@ test('renderVideoComment: marker first, gif inline, timeline, honest notes, no a
   assert.match(out, /- Frame 3 shows the progress bar half full\./);
   assert.match(out, /- Step w2 failed/);
   assert.match(out, /App: vqav4, branch `demo\/x`/);
-  assert.match(out, /Frames: 40, about 6\.2 fps/);
-  assert.match(out, /Real Chromium recording via Browserhand, a frame every ~0\.2 s, not a screen capture\./);
+  assert.match(out, /Frames: 40 captured \(14 unique\), about 4\.5 captures per second \(two overlapping requests, one loop alone would give about 2\.4, overlap raised the rate\)/);
+  assert.match(out, /Real Chromium screenshots via Browserhand, stitched into a flipbook\. Unchanged frames are held, not repeated\./);
+  assert.doesNotMatch(out, /not a screen capture/);
   assert.doesNotMatch(out, /secret-app/);
 });
 
@@ -161,6 +162,7 @@ function fakeClient(o = {}) {
     createSession: async () => ({ sessionId: 'sid' }),
     navigate: async () => { calls.push('navigate'); },
     snapshot: async () => ({ nodes: [{ ref: 'e1', role: 'button', name: 'Go' }] }),
+    hover: async () => { calls.push('hover'); },
     click: async () => { calls.push('click'); await new Promise((r) => setTimeout(r, 5)); },
     type: async () => {},
     press: async () => {},
@@ -198,6 +200,10 @@ test('collectFrames records frames with captions in step order and closes the se
   assert.deepEqual(order, ['Open /', 'Click Go', 'Wait for "done"', 'Done']);
   for (let i = 1; i < r.frames.length; i++) assert.ok(r.frames[i].t >= r.frames[i - 1].t);
   assert.equal(client.calls.at(-1), 'close');
+  const click = client.calls.indexOf('click');
+  assert.equal(client.calls[click - 1], 'hover', 'a click is preceded by a hover');
+  assert.ok(r.captured >= r.frames.length);
+  assert.ok(r.captureSpanS > 0);
   assert.equal(r.failedSteps, 0);
 });
 
@@ -236,4 +242,19 @@ test('encode makes mp4 and gif, with or without drawtext', async () => {
     assert.deepEqual(enc.spans.map((s) => s.text), ['First', 'Second']);
     assert.ok(readdirSync(path.join(out, 'frames')).includes('list.txt'));
   }
+});
+
+test('a failed hover is noted once and the click still happens', async () => {
+  const client = fakeClient();
+  client.hover = async () => { throw new BrowserhandError('http_500', 'no hover', 500); };
+  const r = await collectFrames(runInput, { client: /** @type {any} */ (client), pace: { beforeMs: 50, afterMs: 50 }, overlap: false });
+  assert.ok(client.calls.includes('click'));
+  assert.equal(r.notes.filter((n) => /Hover before w2 failed/.test(n)).length, 1);
+  assert.equal(r.failedSteps, 0);
+});
+
+test('overlap verdict says when it did not help', () => {
+  const r = sampleResult();
+  r.captureFps = 2.4;
+  assert.match(renderVideoComment(r), /overlap did not raise the rate/);
 });

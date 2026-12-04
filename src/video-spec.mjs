@@ -12,9 +12,9 @@ import { pickTarget } from './resolve.mjs';
 /** @typedef {import('../types/video.d.ts').CaptionSpan} CaptionSpan */
 
 /** Seconds the first frame is held. */
-export const HOLD_S = 1.5;
+export const HOLD_S = 1;
 /** Default seconds the last frame is held. */
-export const END_HOLD_S = 2.5;
+export const END_HOLD_S = 2;
 /** Highest frame rate kept, so two overlapping screenshot loops cannot flood the video. */
 export const MAX_FPS = 10;
 /** A frame is never shown shorter than this, in seconds. */
@@ -158,8 +158,8 @@ const PACE_FACTOR = { slow: 1.6, normal: 1, fast: 0.5 };
 export function paceFor(config, spec) {
   const f = PACE_FACTOR[spec.videoPace ?? 'normal'] ?? 1;
   return {
-    beforeMs: Math.round((config.videoPauseBeforeMs ?? 800) * f),
-    afterMs: Math.round((config.videoPauseAfterMs ?? 1500) * f),
+    beforeMs: Math.round((config.videoPauseBeforeMs ?? 500) * f),
+    afterMs: Math.round((config.videoPauseAfterMs ?? 1000) * f),
     endHoldS: (config.videoEndHoldMs ?? END_HOLD_S * 1000) / 1000,
   };
 }

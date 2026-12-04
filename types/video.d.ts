@@ -42,7 +42,10 @@ export interface VideoResult {
   publishedAt?: string;
   section: 'walkthrough' | 'compare';
   frames: number;
-  fps: number;                 // effective frames per second while recording
+  fps: number;                 // unique frames per second of recording
+  captured: number;            // screenshots taken, before dropping repeats
+  captureFps: number;          // captured per second, measured from the captured frames
+  singleLoopFps: number;       // what one loop alone would give, from the average latency
   overlap: boolean;            // two overlapping screenshot requests were used
   latencyAvgS: number;
   durationS: number;           // length of the finished video

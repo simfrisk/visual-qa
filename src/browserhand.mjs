@@ -135,6 +135,8 @@ export function createClient(opts) {
     snapshot: (id) => call('GET', `/v1/sessions/${id}/snapshot`),
     /** @param {string} id @param {string} ref */
     click: (id, ref) => call('POST', `/v1/sessions/${id}/click`, { ref }),
+    /** @param {string} id @param {string} ref */
+    hover: (id, ref) => call('POST', `/v1/sessions/${id}/hover`, { ref }),
     /** @param {string} id @param {string} ref @param {string} text @param {boolean} [submit] */
     type: (id, ref, text, submit) => call('POST', `/v1/sessions/${id}/type`, { ref, text, submit: !!submit }),
     /** @param {string} id @param {string} key */

@@ -135,9 +135,9 @@ export interface Config {
   repos: string[];
   label: string;
   videoLabel?: string;     // label of the video task, separate from label
-  videoPauseBeforeMs?: number;  // pause before each recorded action, default 800
-  videoPauseAfterMs?: number;   // pause after each recorded action, default 1500
-  videoEndHoldMs?: number;      // hold on the last frame, default 2500
+  videoPauseBeforeMs?: number;  // pause before each recorded action, default 500
+  videoPauseAfterMs?: number;   // pause after each recorded action, default 1000
+  videoEndHoldMs?: number;      // hold on the last frame, default 2000
   videoOverlap?: boolean;       // two overlapping screenshot requests, default true
   assetBranch: string;
   browserhandInstance: string;

@@ -102,7 +102,7 @@ Extract 3 to 4 frames from the MP4 at points that matter (start, mid-flow, a loa
 node -e "import('ffmpeg-static').then(m=>{for(const t of [<seconds>])require('child_process').execFileSync(m.default,['-y','-loglevel','error','-ss',String(t),'-i','/tmp/vqv/<runId>/flow.mp4','-frames:v','1','/tmp/vqv/<runId>/frame'+t+'.png'])})"
 ```
 
-Check each frame matches its caption. Add short factual lines to `agentNotes` in `result.json` (a JSON list of strings): what the flow shows, anything inconsistent (for example text elsewhere that does not match). Say plainly when a frame looks wrong or a step failed. Do not describe what you did not see. If a frame contradicts its caption, set `status` to `partial`.
+Check the first frame matches the first caption (the right screen is showing, for example). If the walkthrough starts on the wrong screen or needs state that setup did not create, fix the steps and re-record once. Seeded data cannot be reset, so a re-record leaves duplicated seed data in the app: say so honestly in `agentNotes` rather than re-recording more than once. Check each frame matches its caption. Add short factual lines to `agentNotes` in `result.json` (a JSON list of strings): what the flow shows, anything inconsistent (for example text elsewhere that does not match). Say plainly when a frame looks wrong or a step failed. Do not describe what you did not see. If a frame contradicts its caption, set `status` to `partial`.
 
 ## 7. Publish
 
